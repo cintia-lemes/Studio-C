@@ -13,6 +13,7 @@ Estúdio de vídeos em animação 2D minimalista (pictogramas brancos em fundo p
 - `anim/video_08.py`: vídeo 08 da Guidelight, "Parece loucura" sobre identidade e merecimento (9:16, ~63 s, voz Elvis em `anim/assets/voz08/`; ganchos e roteiro em `docs/roteiros/video_08_parece_loucura.md`).
 - `anim/video_09.py`: vídeo 09 da Guidelight, "Quanto tempo sua rotina aguenta de pé?" sobre reserva de emergência (9:16, ~59 s, voz Elvis em `anim/assets/voz09/`).
 - `anim/video_10.py`: vídeo 10 da Guidelight, "A mesma desculpa" sobre treino e compras parceladas (9:16, ~61 s, voz Elvis em `anim/assets/voz10/`).
+- `anim/video_11.py`: vídeo 11 da Guidelight, "O hábito que destrói riqueza" sobre o gasto por impulso (9:16, ~55 s, voz Elvis em `anim/assets/voz11/`).
 
 ```bash
 pip install pillow numpy      # ffmpeg precisa estar instalado
