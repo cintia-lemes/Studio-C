@@ -57,8 +57,23 @@ def wah(notes, d=.42):
 SFX["sad"] = wah([392, 370, 349, 330], .4)
 SFX["sad2"] = wah([311, 294], .3) * .7
 
+import os
+voice = np.zeros(N)
+base = os.path.dirname(os.path.abspath(__file__))
 for ev in cfg["sfx"]:
-    add(SFX[ev["type"]], ev["t"], 0.55)
+    if ev["type"] == "voz":
+        with wave.open(os.path.join(base, ev["file"])) as w:
+            v = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16) / 32768.0
+        v = v / max(1e-9, np.abs(v).max()) * 0.95
+        i = int(ev["t"] * SR); j = min(N, i + len(v)); voice[i:j] += v[: j - i]
+    else:
+        add(SFX[ev["type"]], ev["t"], 0.38)
+# envelope da voz, para abaixar a trilha enquanto ele fala (ducking)
+blk = int(SR * .05); nb = N // blk + 1
+e = np.array([np.abs(voice[k * blk:(k + 1) * blk]).max() if k * blk < N else 0 for k in range(nb)])
+e = np.convolve((e > .02).astype(float), np.ones(8) / 8, mode="same")
+duck = 1 - .6 * np.clip(np.repeat(e, blk)[:N] * 1.5, 0, 1)
+mix += voice * 1.0
 
 # trilha: 120 bpm, kick/hat/baixo/acordes, entra baixa e some no final
 bpm = 120; beat = 60 / bpm
@@ -80,7 +95,7 @@ while i * beat < total:
         madd(sum(lp(tone(f, beat * 3.8, r=1.2, kind="saw"), .05) for f in chord) * .5, at, .5)
     i += 1
 fade = np.ones(N); fe = int(SR * (total - 1.5)); fade[fe:] = np.linspace(1, 0, N - fe)
-mix += music * .22 * fade
+mix += music * .2 * fade * duck
 
 mix /= max(1e-9, np.abs(mix).max()) / 0.9
 pcm = (np.tanh(mix * 1.1) * 32000).astype(np.int16)

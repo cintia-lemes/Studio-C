@@ -632,10 +632,23 @@ scene(6.2, t => {
 // =====================================================================
 //  Linha do tempo
 // =====================================================================
+// Locução (voz/duracoes.js): cada cena dura no mínimo o tempo da fala.
+// Cenas de opção (5-8) esticam a animação inteira para acompanhar a narração.
+const VOZ = window.VOZ || [];
+const VOZ_IN = .25, VOZ_OUT = .55;
+SC.forEach((s, i) => {
+  s.k = 1;
+  if (VOZ[i]) {
+    const need = (i === 0 ? .05 : VOZ_IN) + VOZ[i] + VOZ_OUT;
+    if (need > s.dur) { if (i >= 4 && i <= 7) s.k = need / s.dur; s.dur = need; }
+  }
+});
 let acc = 0;
 for (const s of SC) { s.start = acc; acc += s.dur; }
 const TOTAL = acc;
-const SFX = SC.flatMap(s => s.sfx.map(([t, type]) => ({ t: +(s.start + t).toFixed(3), type })));
+const SFX = SC.flatMap((s, i) => [
+  ...s.sfx.map(([t, type]) => ({ t: +(s.start + t * s.k).toFixed(3), type })),
+  ...(VOZ[i] ? [{ t: +(s.start + (i === 0 ? .05 : VOZ_IN)).toFixed(3), type: 'voz', file: `voz/cena${String(i + 1).padStart(2, '0')}.wav` }] : [])]);
 window.TOTAL = TOTAL; window.SFX = SFX;
 
 function renderFrame(T) {
@@ -648,7 +661,7 @@ function renderFrame(T) {
   // transição: zoom rápido no começo de cada cena
   const z = i === 0 ? 1 : lerp(1.12, 1, eOut(prog(t, 0, .22)));
   ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
-  s.draw(t);
+  s.draw(t / s.k);
   ctx.restore();
   if (i > 0 && t < .12) { ctx.fillStyle = `rgba(255,255,255,${.22 * (1 - t / .12)})`; ctx.fillRect(0, 0, W, H); }
   // vinheta + barra de progresso
